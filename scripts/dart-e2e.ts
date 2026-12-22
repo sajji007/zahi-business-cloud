@@ -6,7 +6,7 @@ const { config } = await import('../server/src/core/config.ts'); const PORT = 80
 const p = await product(sa); const pl = await plan(sa, p.id, { features: ['stock'], max_devices: 5 }); const s = await sell(sa, (await customer(sa)).id, pl.id); const bytes = crypto.randomBytes(3_000_000); const file = path.join(tmpDir, 'pkg.bin'), out = path.join(tmpDir, 'req.txt'); fs.writeFileSync(file, bytes);
 await sa.ok(sa.post(`/api/products/${p.id}/keys`, { purpose: 'license', mode: 'create' })); const r = await sa.ok(sa.post('/api/releases', { product_id: p.id, platform: 'windows', version: '1.5.0', version_code: 5, channel: 'stable' })); await sa.ok(sa.call('POST', `/api/releases/${r.id}/package?name=setup.exe`, bytes)); await sa.ok(sa.post(`/api/releases/${r.id}/mark-tested`, { test_note: 'x' })); await sa.ok(sa.post(`/api/releases/${r.id}/publish`, {}));
 const keys = Object.fromEntries((await sa.ok(sa.get(`/v1/products/${p.code}/keys`))).keys.map((k: any) => [k.kid, k.public_key])); const dart = path.join(root, 'sdk/dart');
-await run(dart, {}, 'pub', 'get'); await run(dart, {}, 'analyze'); await run(dart, { ZBC_E2E: JSON.stringify({ url: config.publicUrl, key: s.key, product: p.code, keys, file, out }) }, 'test');
+await run(dart, {}, 'pub', 'get'); await run(dart, {}, 'analyze', 'lib', 'test'); await run(dart, { ZBC_E2E: JSON.stringify({ url: config.publicUrl, key: s.key, product: p.code, keys, file, out }) }, 'test');
 const o = await sa.ok(sa.post('/api/activation/offline', { request: fs.readFileSync(out, 'utf8') })); if (!o.token) throw new Error('offline request from Dart was not accepted'); console.log('Offline request made in Dart was accepted by the server');
 const compat = path.join(dart, 'compat');
 if (process.env.APPS_DIR) {
