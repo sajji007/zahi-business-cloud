@@ -5,7 +5,7 @@ import { config } from '../core/config.ts';
 import { insert, one, q, setting, tx, update, type Row } from '../core/db.ts';
 import * as cx from '../core/crypto.ts';
 import { bad, Fail, id, list, missing, optText, permissionsOf, PERMISSIONS, rateLimit, route, sessionUser, text, type Ctx } from '../core/http.ts';
-import { notify } from './notify.ts';
+import { notify, sendPrivateMail } from './notify.ts';
 
 const email = z.string().trim().toLowerCase().email().max(200);
 export async function setPassword(userId: string, password: string) {
@@ -81,7 +81,7 @@ route('post', '/api/auth/logout', 'mfa_pending', {}, async (x) => { await q('del
 route('get', '/api/auth/me', 'public', {}, async (x) => {
   const s = await sessionUser(x.c);
   const [company, branding, portal, billing, features] = await Promise.all(['company', 'branding', 'portal', 'billing', 'features'].map((k) => setting(k)));
-  const base = { company, branding, portal, features, billing: { currency: billing.currency, methods: billing.methods, payment_instructions: billing.payment_instructions, tax_percent: billing.tax_percent } };
+  const base = { email_ready: !!config.smtpUrl, company, branding, portal, features, billing: { currency: billing.currency, methods: billing.methods, payment_instructions: billing.payment_instructions, tax_percent: billing.tax_percent } };
   if (!s) return { state: 'signed_out', ...base };
   if (!s.session.mfa_ok) return { state: 'mfa', ...base };
   if (s.user.role === 'super_admin' && !s.user.mfa_enabled) return { state: 'mfa_setup', ...base };
@@ -94,6 +94,16 @@ route('post', '/api/auth/password', 'login', { limit: [10, 900], body: z.object(
   await q('delete from sessions where user_id=$1 and id<>$2', [x.user.id, x.user.session_id]);
   await notify('security_alert', { user_id: x.user.id }, { message: 'Your password was changed.' });
   await x.audit('auth.password_changed', 'user', x.user.id);
+});
+/** Always the same answer, at the same speed, so nobody can find out which emails have accounts. */
+route('post', '/api/auth/forgot', 'public', { tx: false, limit: [10, 3600], body: z.object({ email }) }, async (x) => {
+  if (!config.smtpUrl) throw new Fail(503, 'no_email', 'Password links by email are not set up. Contact Zahi Tech.');
+  rateLimit(`forgot|${x.body.email}`, 3, 3600);
+  void (async () => {
+    const u = await one(`select * from users where lower(email)=$1 and status='active'`, [x.body.email]); if (!u) return;
+    const link = await makeInvite(u.id, 1); x.user = u; await x.audit('auth.password_link_requested', 'user', u.id);
+    await sendPrivateMail(u.email, 'Zahi Business Cloud: new password', `Assalam-o-Alaikum ${u.name},\n\nOpen this link within one hour to set a new password:\n${link}\n\nIf you did not ask for this, ignore this email. Your password has not changed.`);
+  })().catch((e) => console.error('password link:', e.message));
 });
 route('post', '/api/auth/accept-invite', 'public', { limit: [20, 900], body: z.object({ token: z.string().max(100), password: z.string().max(200) }) }, async (x) => {
   const i = await one('update invites set used_at=now() where token_hash=$1 and used_at is null and expires_at>now() returning user_id', [cx.sha256(x.body.token)]);

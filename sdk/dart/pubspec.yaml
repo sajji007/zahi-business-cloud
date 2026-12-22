@@ -1,0 +1,12 @@
+name: zahi_cloud
+description: Zahi Business Cloud client for Zahi Tech Flutter and Dart apps - offline licenses, activation and verified updates.
+version: 1.0.0
+publish_to: none
+environment:
+  sdk: ^3.8.0
+dependencies:
+  crypto: ^3.0.6
+  cryptography: ^2.9.0
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

@@ -6,7 +6,8 @@ const u = new URL(admin); u.pathname = `/${db}`;
 Object.assign(process.env, { ZBC_ENV_FILE: path.join(tmp, 'none'), DATABASE_URL: u.toString(), MASTER_KEY: crypto.randomBytes(32).toString('base64'), STORAGE_DIR: path.join(tmp, 'files'), BACKUP_DIR: path.join(tmp, 'backups'), PUBLIC_URL: 'http://zbc.test', SMTP_URL: process.env.SMTP_URL ?? '', S3_ENDPOINT: process.env.TEST_S3_ENDPOINT ?? '' });
 export const { app } = await import('../src/app.ts'); export const dbm = await import('../src/core/db.ts'); export const cx = await import('../src/core/crypto.ts'); export const http = await import('../src/core/http.ts');
 await dbm.migrate(); export const tmpDir = tmp;
-after(async () => { await dbm.pool.end(); await a.query(`drop database ${db} with (force)`); await a.end(); fs.rmSync(tmp, { recursive: true, force: true }); });
+export const finish = async () => { await dbm.pool.end(); await a.query(`drop database ${db} with (force)`); await a.end(); fs.rmSync(tmp, { recursive: true, force: true }); };
+if (process.env.NODE_TEST_CONTEXT) after(finish);
 
 export type Res = { status: number; body: any; headers: Headers; raw: Response };
 export class Client {

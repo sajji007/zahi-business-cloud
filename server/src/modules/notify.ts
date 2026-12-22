@@ -21,6 +21,9 @@ export async function notify(event: string, to: { customer_id?: string | null; u
   if (t.email) for (const m of mails) await put(null, 'email', m, config.smtpUrl ? 'queued' : 'not_configured');
 }
 let transport: Transporter | null = null;
+export const resetMail = () => { transport = null; };
+/** For password links only. Not saved in the messages list, because staff can read that list. */
+export async function sendPrivateMail(to: string, subject: string, body: string) { transport ??= nodemailer.createTransport(config.smtpUrl); await transport.sendMail({ from: config.mailFrom, to, subject, text: body }); }
 /** Sends queued email. A message is marked sent only after the mail server accepts it. */
 export async function deliverEmails(limit = 20) {
   if (!config.smtpUrl) return 0;

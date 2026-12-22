@@ -7,3 +7,7 @@ data/
 *.zkkey
 *.zbk
 release/
+.dart_tool/
+sdk/dart/pubspec.lock
+sdk/dart/compat/pubspec.*
+deploy/server.env

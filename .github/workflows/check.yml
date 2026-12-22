@@ -1,0 +1,66 @@
+# Checks every change: all tests, the Dart code for the apps, the online server package, and the Windows trial on real Windows.
+name: Check
+on: { push: { branches: [main] }, workflow_dispatch: {} }
+permissions: { contents: read }
+concurrency: { group: check, cancel-in-progress: true }
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services: { db: { image: "postgres:16", env: { POSTGRES_USER: zbc, POSTGRES_PASSWORD: zbc }, ports: ["5432:5432"], options: "--health-cmd pg_isready --health-interval 3s --health-retries 20" } }
+    env: { TEST_DATABASE_URL: "postgres://zbc:zbc@localhost:5432/postgres" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - uses: dart-lang/setup-dart@v1
+      - name: Dart code against a real server, and the real ZDM and Karigar license code
+        run: |
+          mkdir -p /tmp/apps; cd /tmp/apps; ok=1
+          for r in zahi-distribution-manager zahi-karigar; do GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 https://github.com/${{ github.repository_owner }}/$r || ok=0; done
+          cd "$GITHUB_WORKSPACE"; if [ $ok = 1 ]; then export APPS_DIR=/tmp/apps; else echo "::notice::ZDM or Karigar is private now, so that part is skipped"; fi
+          node scripts/dart-e2e.ts
+      - name: Build the trial folder
+        run: scripts/build-trial.sh windows /tmp/trial && cd /tmp/trial && zip -qr -1 "$RUNNER_TEMP/trial.zip" .
+      - uses: actions/upload-artifact@v4
+        with: { name: trial-parts, path: "${{ runner.temp }}/trial.zip", compression-level: 0, retention-days: 1 }
+  windows:
+    needs: test
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: trial-parts, path: parts }
+      - name: Add the backup tool and Microsoft runtime files
+        shell: pwsh
+        run: |
+          $d = "$env:RUNNER_TEMP\Zahi Cloud Test"; Expand-Archive parts\trial.zip $d
+          $src = $env:PGBIN; if (-not $src) { $src = (Get-ChildItem "C:\Program Files\PostgreSQL\17\bin").Directory[0].FullName }; & "$src\pg_dump.exe" --version
+          Copy-Item "$src\pg_dump.exe","$src\pg_restore.exe" "$d\pg\bin"
+          Get-ChildItem "$src\*.dll" | Where-Object { $_.Name -notmatch '^wx|testplug' -and -not (Test-Path "$d\pg\bin\$($_.Name)") } | Copy-Item -Destination "$d\pg\bin"
+          foreach ($f in 'vcruntime140.dll','vcruntime140_1.dll','msvcp140.dll') { Copy-Item "$env:SystemRoot\System32\$f" "$d\pg\bin" -Force }
+      - name: Use it like a customer
+        shell: pwsh
+        run: node scripts/test-trial.mjs "$env:RUNNER_TEMP\Zahi Cloud Test"
+        timeout-minutes: 15
+      - name: Pack
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse -Force "$env:RUNNER_TEMP\Zahi Cloud Test\data"; Copy-Item PROJECT_STATUS.md "$env:RUNNER_TEMP\Zahi Cloud Test"
+          Rename-Item "$env:RUNNER_TEMP\Zahi Cloud Test" "Zahi-Business-Cloud-Trial"; 7z a -tzip -mx=9 "$env:RUNNER_TEMP\Zahi-Business-Cloud-Trial-Windows.zip" "$env:RUNNER_TEMP\Zahi-Business-Cloud-Trial" | Select-Object -Last 3
+      - uses: actions/upload-artifact@v4
+        with: { name: Zahi-Business-Cloud-Trial-Windows, path: "${{ runner.temp }}/Zahi-Business-Cloud-Trial-Windows.zip", compression-level: 0, retention-days: 30 }
+  server:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the online package
+        run: |
+          printf 'POSTGRES_PASSWORD=%s\nMASTER_KEY=%s\nPUBLIC_URL=http://localhost\nDOMAIN=http://localhost\n' "$(openssl rand -hex 16)" "$(openssl rand -base64 32)" > deploy/server.env
+          C="docker compose --env-file deploy/server.env -f deploy/docker-compose.yml"; $C up -d --build
+          for i in $(seq 40); do curl -fsS http://localhost/api/health && break; sleep 2; done; echo; curl -fsS http://localhost/ | grep -q "Zahi Business Cloud"
+          $C exec -T app node server/src/cli.ts add-zahi-products; $C exec -T app node server/src/cli.ts create-admin test@example.com Test | grep -c set-password; $C exec -T app node server/src/cli.ts backup; $C restart app; sleep 5; curl -fsS http://localhost/api/health
+      - if: failure()
+        run: docker compose --env-file deploy/server.env -f deploy/docker-compose.yml logs --tail 80

@@ -6,6 +6,7 @@ import { pipeline } from 'node:stream/promises';
 import pg from 'pg';
 import { config } from '../core/config.ts';
 import { insert, one, pool, q, setting, update } from '../core/db.ts';
+import { S3Storage } from './files.ts';
 import { bad, Fail, list, missing, route } from '../core/http.ts';
 
 const MAGIC = Buffer.from('ZBCBK1\0\0');
@@ -23,6 +24,13 @@ export async function restoreInto(file: string, dbName: string) {
   if (!/^[a-z][a-z0-9_]{2,50}$/.test(dbName)) throw bad('Database name is not valid'); const tmp = path.join(config.backupDir, `.${crypto.randomUUID()}.dump`);
   try { await decryptFile(file, tmp); await pool.query(`create database "${dbName}"`); await run('pg_restore', ['--no-owner', '--no-privileges', '--exit-on-error', '-d', withDb(dbName), tmp]); } finally { await fs.promises.rm(tmp, { force: true }); }
 }
+const offsite = config.s3 ? new S3Storage(config.s3) : null;
+/** Sends the encrypted file to R2/S3, then reads it back to prove that it arrived whole. */
+export async function copyOffsite(b: Record<string, any>) {
+  if (!offsite) return; const key = `backups/${b.storage_key}`;
+  try { await offsite.put(key, path.join(config.backupDir, path.basename(b.storage_key)), b.size); const h = crypto.createHash('sha256'); for await (const ch of await offsite.get(key)) h.update(ch); if (h.digest('hex') !== b.sha256) throw new Error('The outside copy does not match'); await update('backups', b.id, { offsite_at: new Date(), offsite_error: null }); }
+  catch (e) { await update('backups', b.id, { offsite_error: String((e as Error).message).slice(0, 300) }); }
+}
 let busy = false;
 /** Dumps, encrypts, then proves the backup by restoring it to a throw-away database and comparing row counts. */
 export async function makeBackup(kind: 'daily' | 'manual') {
@@ -35,11 +43,11 @@ export async function makeBackup(kind: 'daily' | 'manual') {
     await restoreInto(file, check); const c = new pg.Client(withDb(check)); await c.connect(); let got; try { got = await counts(c); } finally { await c.end(); }
     if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error('Restored copy does not match the database');
     const h = crypto.createHash('sha256'); for await (const ch of fs.createReadStream(file)) h.update(ch);
-    return (await update('backups', b.id, { status: 'verified', storage_key: name, size: (await fs.promises.stat(file)).size, sha256: h.digest('hex'), tables_checked: Object.keys(want).length, rows_checked: Object.values(want).reduce((a, n) => a + n, 0), finished_at: new Date() }))!;
+    const done = (await update('backups', b.id, { status: 'verified', storage_key: name, size: (await fs.promises.stat(file)).size, sha256: h.digest('hex'), tables_checked: Object.keys(want).length, rows_checked: Object.values(want).reduce((a, n) => a + n, 0), finished_at: new Date() }))!; await copyOffsite(done); return (await one('select * from backups where id=$1', [b.id]))!;
   } catch (e) { await fs.promises.rm(file, { force: true }); await update('backups', b.id, { status: 'failed', error: String((e as Error).message).slice(0, 500), finished_at: new Date() }); throw new Fail(500, 'backup_failed', `Backup failed: ${(e as Error).message}`); } finally { busy = false; await snap.query('rollback').catch(() => {}); snap.release(); await fs.promises.rm(dump, { force: true }); await pool.query(`drop database if exists "${check}"`).catch(() => {}); }
 }
 /** Removes old backups but always keeps the newest three verified ones. */
-export async function cleanBackups() { const days = (await setting('backup')).keep_days; for (const b of await q(`select * from backups where status='verified' and started_at<now()-make_interval(days=>$1) and id not in (select id from backups where status='verified' order by started_at desc limit 3)`, [days])) { await fs.promises.rm(path.join(config.backupDir, path.basename(b.storage_key)), { force: true }); await update('backups', b.id, { status: 'deleted' }); } }
+export async function cleanBackups() { const days = (await setting('backup')).keep_days; for (const b of await q(`select * from backups where status='verified' and started_at<now()-make_interval(days=>$1) and id not in (select id from backups where status='verified' order by started_at desc limit 3)`, [days])) { await fs.promises.rm(path.join(config.backupDir, path.basename(b.storage_key)), { force: true }); if (offsite && b.offsite_at) await offsite.remove(`backups/${b.storage_key}`); await update('backups', b.id, { status: 'deleted' }); } }
 route('get', '/api/backups', 'backups.manage', {}, (x) => list(x, 'select * from backups', { order: 'started_at desc' }));
 route('post', '/api/backups', 'backups.manage', { tx: false }, async (x) => { const b = await makeBackup('manual'); await x.audit('backup.manual', 'backup', b.id); return b; });
 route('get', '/api/backups/:id/file', 'backups.manage', {}, async (x) => { const b = await one(`select * from backups where id=$1 and status='verified'`, [x.params.id]); if (!b) throw missing('Backup'); await x.audit('backup.download', 'backup', b.id); return new Response(await fs.promises.readFile(path.join(config.backupDir, path.basename(b.storage_key))), { headers: { 'Content-Type': 'application/octet-stream', 'Content-Disposition': `attachment; filename="${b.storage_key}"` } }); });

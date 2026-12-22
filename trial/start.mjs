@@ -4,6 +4,7 @@ const here = import.meta.dirname, data = path.join(here, 'data'), app = path.joi
 const run = (cmd, args, o = {}) => { const r = spawnSync(cmd, args, { encoding: 'utf8', ...o }); if (r.status !== 0) throw new Error(`${path.basename(cmd)}: ${(r.stderr || r.stdout || r.error?.message || '').trim().slice(-600)}`); return r.stdout; };
 const free = (from) => new Promise((ok) => { const s = net.createServer(); s.once('error', () => ok(free(from + 1))); s.listen(from, '127.0.0.1', () => s.close(() => ok(from))); });
 const pgctl = (...a) => run(exe('pg_ctl'), ['-D', db, '-w', ...a], { stdio: a.includes('start') ? 'ignore' : 'pipe' });
+process.env.PATH = path.join(here, 'pg', 'bin') + path.delimiter + (process.env.PATH ?? '');
 let first = false, started = false;
 try {
   fs.mkdirSync(data, { recursive: true });
@@ -18,7 +19,7 @@ try {
   if (spawnSync(exe('pg_ctl'), ['-D', db, 'status']).status !== 0) pgctl('-l', path.join(data, 'database.log'), '-o', `-p ${new URL(env.DATABASE_URL).port} -c listen_addresses=127.0.0.1${win ? '' : ' -c unix_socket_directories='}`, 'start'); started = true;
   const node = (args, o) => run(process.execPath, args, { cwd: app, env: { ...process.env, ZBC_ENV_FILE: cfg }, ...o }); let url = env.PUBLIC_URL;
   node(['server/src/cli.ts', 'migrate']);
-  if (first || !fs.existsSync(path.join(data, 'ready'))) { node(['server/src/cli.ts', 'add-zahi-products']); node(['server/src/cli.ts', 'daily-backup-off']); url = node(['server/src/cli.ts', 'create-admin', 'admin@zahi.local', 'Super', 'Admin']).trim().split('\n').at(-1); fs.writeFileSync(path.join(data, 'ready'), ''); fs.writeFileSync(path.join(data, 'first-login.txt'), `Open once to set your password:\n${url}\n\nLogin email: admin@zahi.local\n`); }
+  if (first || !fs.existsSync(path.join(data, 'ready'))) { node(['server/src/cli.ts', 'add-zahi-products']); if (!fs.existsSync(exe('pg_dump'))) node(['server/src/cli.ts', 'daily-backup-off']); url = node(['server/src/cli.ts', 'create-admin', 'admin@zahi.local', 'Super', 'Admin']).trim().split('\n').at(-1); fs.writeFileSync(path.join(data, 'ready'), ''); fs.writeFileSync(path.join(data, 'first-login.txt'), `Open once to set your password:\n${url}\n\nLogin email: admin@zahi.local\n`); }
   const srv = spawn(process.execPath, ['server/src/main.ts'], { cwd: app, env: { ...process.env, ZBC_ENV_FILE: cfg }, stdio: 'inherit' });
   const stop = () => { srv.kill(); }; process.on('SIGINT', stop); process.on('SIGTERM', stop); process.on('SIGHUP', stop);
   for (let i = 0; i < 60; i++) { try { if ((await fetch(env.PUBLIC_URL + '/api/health')).ok) break; } catch { await new Promise((r) => setTimeout(r, 500)); } }
