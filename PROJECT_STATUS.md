@@ -4,7 +4,7 @@
 
 | Phase | Status | Left |
 |---|---|---|
-| 1 Repository and architecture | Done | GitHub repository not created |
+| 1 Repository and architecture | Done | |
 | 2 Login and Super Admin | Done | |
 | 3 Products | Done | |
 | 4 Customers | Done | Import from a file |
@@ -24,6 +24,6 @@
 
 Failed tests: 0.
 
-Blockers, all owner decisions: GitHub repository, server and its monthly cost, plan prices, existing signing keys.
+Blockers, all owner decisions: server and its monthly cost, plan prices, existing signing keys.
 
 Next: owner tries the Windows trial; then prices and keys; then server; then connect one app fully (suggested: ZDM) before the others.
