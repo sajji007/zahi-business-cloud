@@ -11,7 +11,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 COPY server ./server
 COPY --from=web /app/dist ./dist
-RUN mkdir -p data && chown node:node data
+RUN mkdir -p data/files data/backups && chown -R node:node data
 USER node
 EXPOSE 8080
 CMD ["node", "server/src/main.ts"]

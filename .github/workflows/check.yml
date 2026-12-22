@@ -9,8 +9,8 @@ jobs:
     services: { db: { image: "postgres:16", env: { POSTGRES_USER: zbc, POSTGRES_PASSWORD: zbc }, ports: ["5432:5432"], options: "--health-cmd pg_isready --health-interval 3s --health-retries 20" } }
     env: { TEST_DATABASE_URL: "postgres://zbc:zbc@localhost:5432/postgres" }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm ci
       - run: npm run typecheck
@@ -30,7 +30,7 @@ jobs:
     needs: test
     runs-on: windows-2025
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with: { name: trial-parts, path: parts }
       - name: Add the backup tool and Microsoft runtime files
@@ -55,7 +55,7 @@ jobs:
   server:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build and start the online package
         run: |
           printf 'POSTGRES_PASSWORD=%s\nMASTER_KEY=%s\nPUBLIC_URL=http://localhost\nDOMAIN=http://localhost\n' "$(openssl rand -hex 16)" "$(openssl rand -base64 32)" > deploy/server.env
