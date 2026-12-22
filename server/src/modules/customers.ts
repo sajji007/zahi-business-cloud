@@ -17,7 +17,7 @@ route('get', '/api/customers/:id', 'customers.read', {}, async (x) => {
     invoices: can('finance.read') ? await q('select * from invoices where customer_id=$1 order by issued_at desc', [c.id]) : [],
     payments: can('finance.read') ? await q('select p.*,i.number invoice_number from payments p join invoices i on i.id=p.invoice_id where i.customer_id=$1 order by p.created_at desc', [c.id]) : [],
     tickets: can('support.read') ? await q('select id,number,subject,status,created_at from tickets where customer_id=$1 order by created_at desc', [c.id]) : [],
-    notes: await q('select n.*,u.name author from customer_notes n left join users u on u.id=n.author_id where customer_id=$1 order by created_at desc', [c.id]),
+    notes: await q('select n.*,u.name author from customer_notes n left join users u on u.id=n.author_id where n.customer_id=$1 order by created_at desc', [c.id]),
     logins: await q('select id,email,status,last_login_at from users where customer_id=$1', [c.id]) };
 });
 route('patch', '/api/customers/:id', 'customers.write', { body: staffBody.partial() }, async (x) => { const c = await update('customers', x.params.id, x.body); if (!c) throw missing('Customer'); await x.audit('customer.update', 'customer', c.id, x.body); return c; });

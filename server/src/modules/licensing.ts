@@ -24,7 +24,7 @@ export const STATE_SQL = `case when l.status<>'active' then l.status when l.expi
 export const licenseEvent = (license_id: string, event: string, actor: string, details: Row = {}) => insert('license_events', { license_id, event, actor, details: JSON.stringify(details) });
 
 export async function newLicenseKey(): Promise<{ key: string; key_hash: string; key_hint: string }> {
-  const key = cx.randomCode(4); return { key, key_hash: cx.lookupHash(cx.normalizeKey(key)), key_hint: `····-${key.slice(-5)}` };
+  const key = cx.randomCode(4); return { key, key_hash: cx.lookupHash(cx.normalizeKey(key)), key_hint: `*****-${key.slice(-5)}` };
 }
 
 // ---- Signing keys. Private keys are encrypted at rest and never leave this process. ----

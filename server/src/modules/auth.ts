@@ -80,8 +80,8 @@ route('post', '/api/auth/mfa/enable', 'mfa_pending', { limit: [20, 300], body: z
 route('post', '/api/auth/logout', 'mfa_pending', {}, async (x) => { await q('delete from sessions where id=$1', [x.user.session_id]); deleteCookie(x.c, 'zbc_session', { path: '/' }); });
 route('get', '/api/auth/me', 'public', {}, async (x) => {
   const s = await sessionUser(x.c);
-  const [company, branding, portal, billing] = await Promise.all(['company', 'branding', 'portal', 'billing'].map((k) => setting(k)));
-  const base = { company, branding, portal, billing: { currency: billing.currency, methods: billing.methods, payment_instructions: billing.payment_instructions, tax_percent: billing.tax_percent } };
+  const [company, branding, portal, billing, features] = await Promise.all(['company', 'branding', 'portal', 'billing', 'features'].map((k) => setting(k)));
+  const base = { company, branding, portal, features, billing: { currency: billing.currency, methods: billing.methods, payment_instructions: billing.payment_instructions, tax_percent: billing.tax_percent } };
   if (!s) return { state: 'signed_out', ...base };
   if (!s.session.mfa_ok) return { state: 'mfa', ...base };
   if (s.user.role === 'super_admin' && !s.user.mfa_enabled) return { state: 'mfa_setup', ...base };

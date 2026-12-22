@@ -1,0 +1,116 @@
+{
+  "note": "Test key only. Never use it in a product.",
+  "keys": {
+    "fe812c12": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw="
+  },
+  "cases": [
+    {
+      "name": "active",
+      "token": "ZBC1.eyJ2IjoxLCJraWQiOiJmZTgxMmMxMiIsImxpZCI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSIsIm5vIjoiWkwtMjAyNi0wMDAwMSIsInByb2R1Y3QiOiJ6YWhpX3RhaWxvciIsImN1c3RvbWVyIjoiVGVzdCIsImJ1c2luZXNzIjoiIiwidHlwZSI6ImFubnVhbCIsInRpZXIiOiJzdGFuZGFyZCIsImRldmljZSI6ImRldmljZS0wMDAxIiwibWF4X2RldmljZXMiOjEsImZlYXR1cmVzIjpbXSwiaWF0IjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIiwibmJmIjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIiwiZXhwIjoiMjAyNy0wMS0wMVQwMDowMDowMC4wMDBaIiwiZ3JhY2VfZGF5cyI6NSwicmVjaGVja19ieSI6bnVsbH0.ROSCT9Pf9yS2KdjTDBqPucT4VveHxET6OEFwYA94H-my8o161dZB2Kh7rPSg7hKItLQ6lxPeAXU6hzYEC8d3Ag",
+      "now": "2026-06-01T00:00:00Z",
+      "product": "zahi_tailor",
+      "deviceCode": "device-0001",
+      "lastSeen": null,
+      "expect": {
+        "state": "active",
+        "canWrite": true
+      }
+    },
+    {
+      "name": "grace",
+      "token": "ZBC1.eyJ2IjoxLCJraWQiOiJmZTgxMmMxMiIsImxpZCI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSIsIm5vIjoiWkwtMjAyNi0wMDAwMSIsInByb2R1Y3QiOiJ6YWhpX3RhaWxvciIsImN1c3RvbWVyIjoiVGVzdCIsImJ1c2luZXNzIjoiIiwidHlwZSI6ImFubnVhbCIsInRpZXIiOiJzdGFuZGFyZCIsImRldmljZSI6ImRldmljZS0wMDAxIiwibWF4X2RldmljZXMiOjEsImZlYXR1cmVzIjpbXSwiaWF0IjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIiwibmJmIjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIiwiZXhwIjoiMjAyNy0wMS0wMVQwMDowMDowMC4wMDBaIiwiZ3JhY2VfZGF5cyI6NSwicmVjaGVja19ieSI6bnVsbH0.ROSCT9Pf9yS2KdjTDBqPucT4VveHxET6OEFwYA94H-my8o161dZB2Kh7rPSg7hKItLQ6lxPeAXU6hzYEC8d3Ag",
+      "now": "2027-01-03T00:00:00Z",
+      "product": "zahi_tailor",
+      "deviceCode": "device-0001",
+      "lastSeen": null,
+      "expect": {
+        "state": "grace",
+        "canWrite": true
+      }
+    },
+    {
+      "name": "expired",
+      "token": "ZBC1.eyJ2IjoxLCJraWQiOiJmZTgxMmMxMiIsImxpZCI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSIsIm5vIjoiWkwtMjAyNi0wMDAwMSIsInByb2R1Y3QiOiJ6YWhpX3RhaWxvciIsImN1c3RvbWVyIjoiVGVzdCIsImJ1c2luZXNzIjoiIiwidHlwZSI6ImFubnVhbCIsInRpZXIiOiJzdGFuZGFyZCIsImRldmljZSI6ImRldmljZS0wMDAxIiwibWF4X2RldmljZXMiOjEsImZlYXR1cmVzIjpbXSwiaWF0IjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIiwibmJmIjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIiwiZXhwIjoiMjAyNy0wMS0wMVQwMDowMDowMC4wMDBaIiwiZ3JhY2VfZGF5cyI6NSwicmVjaGVja19ieSI6bnVsbH0.ROSCT9Pf9yS2KdjTDBqPucT4VveHxET6OEFwYA94H-my8o161dZB2Kh7rPSg7hKItLQ6lxPeAXU6hzYEC8d3Ag",
+      "now": "2027-01-06T00:00:01Z",
+      "product": "zahi_tailor",
+      "deviceCode": "device-0001",
+      "lastSeen": null,
+      "expect": {
+        "state": "expired",
+        "canWrite": false
+      }
+    },
+    {
+      "name": "wrong device",
+      "token": "ZBC1.eyJ2IjoxLCJraWQiOiJmZTgxMmMxMiIsImxpZCI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSIsIm5vIjoiWkwtMjAyNi0wMDAwMSIsInByb2R1Y3QiOiJ6YWhpX3RhaWxvciIsImN1c3RvbWVyIjoiVGVzdCIsImJ1c2luZXNzIjoiIiwidHlwZSI6ImFubnVhbCIsInRpZXIiOiJzdGFuZGFyZCIsImRldmljZSI6ImRldmljZS0wMDAxIiwibWF4X2RldmljZXMiOjEsImZlYXR1cmVzIjpbXSwiaWF0IjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIiwibmJmIjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIiwiZXhwIjoiMjAyNy0wMS0wMVQwMDowMDowMC4wMDBaIiwiZ3JhY2VfZGF5cyI6NSwicmVjaGVja19ieSI6bnVsbH0.ROSCT9Pf9yS2KdjTDBqPucT4VveHxET6OEFwYA94H-my8o161dZB2Kh7rPSg7hKItLQ6lxPeAXU6hzYEC8d3Ag",
+      "now": "2026-06-01T00:00:00Z",
+      "product": "zahi_tailor",
+      "deviceCode": "device-0002",
+      "lastSeen": null,
+      "expect": {
+        "state": "wrong_device",
+        "canWrite": false
+      }
+    },
+    {
+      "name": "wrong product",
+      "token": "ZBC1.eyJ2IjoxLCJraWQiOiJmZTgxMmMxMiIsImxpZCI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSIsIm5vIjoiWkwtMjAyNi0wMDAwMSIsInByb2R1Y3QiOiJ6YWhpX3RhaWxvciIsImN1c3RvbWVyIjoiVGVzdCIsImJ1c2luZXNzIjoiIiwidHlwZSI6ImFubnVhbCIsInRpZXIiOiJzdGFuZGFyZCIsImRldmljZSI6ImRldmljZS0wMDAxIiwibWF4X2RldmljZXMiOjEsImZlYXR1cmVzIjpbXSwiaWF0IjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIiwibmJmIjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIiwiZXhwIjoiMjAyNy0wMS0wMVQwMDowMDowMC4wMDBaIiwiZ3JhY2VfZGF5cyI6NSwicmVjaGVja19ieSI6bnVsbH0.ROSCT9Pf9yS2KdjTDBqPucT4VveHxET6OEFwYA94H-my8o161dZB2Kh7rPSg7hKItLQ6lxPeAXU6hzYEC8d3Ag",
+      "now": "2026-06-01T00:00:00Z",
+      "product": "zahi_pos",
+      "deviceCode": "device-0001",
+      "lastSeen": null,
+      "expect": {
+        "state": "wrong_product",
+        "canWrite": false
+      }
+    },
+    {
+      "name": "clock moved back",
+      "token": "ZBC1.eyJ2IjoxLCJraWQiOiJmZTgxMmMxMiIsImxpZCI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSIsIm5vIjoiWkwtMjAyNi0wMDAwMSIsInByb2R1Y3QiOiJ6YWhpX3RhaWxvciIsImN1c3RvbWVyIjoiVGVzdCIsImJ1c2luZXNzIjoiIiwidHlwZSI6ImFubnVhbCIsInRpZXIiOiJzdGFuZGFyZCIsImRldmljZSI6ImRldmljZS0wMDAxIiwibWF4X2RldmljZXMiOjEsImZlYXR1cmVzIjpbXSwiaWF0IjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIiwibmJmIjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIiwiZXhwIjoiMjAyNy0wMS0wMVQwMDowMDowMC4wMDBaIiwiZ3JhY2VfZGF5cyI6NSwicmVjaGVja19ieSI6bnVsbH0.ROSCT9Pf9yS2KdjTDBqPucT4VveHxET6OEFwYA94H-my8o161dZB2Kh7rPSg7hKItLQ6lxPeAXU6hzYEC8d3Ag",
+      "now": "2026-06-01T00:00:00Z",
+      "product": "zahi_tailor",
+      "deviceCode": "device-0001",
+      "lastSeen": "2026-07-01T00:00:00Z",
+      "expect": {
+        "state": "clock_wrong",
+        "canWrite": false
+      }
+    },
+    {
+      "name": "changed text",
+      "token": "ZBC1.fyJ2IjoxLCJraWQiOiJmZTgxMmMxMiIsImxpZCI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSIsIm5vIjoiWkwtMjAyNi0wMDAwMSIsInByb2R1Y3QiOiJ6YWhpX3RhaWxvciIsImN1c3RvbWVyIjoiVGVzdCIsImJ1c2luZXNzIjoiIiwidHlwZSI6ImFubnVhbCIsInRpZXIiOiJzdGFuZGFyZCIsImRldmljZSI6ImRldmljZS0wMDAxIiwibWF4X2RldmljZXMiOjEsImZlYXR1cmVzIjpbXSwiaWF0IjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIiwibmJmIjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIiwiZXhwIjoiMjAyNy0wMS0wMVQwMDowMDowMC4wMDBaIiwiZ3JhY2VfZGF5cyI6NSwicmVjaGVja19ieSI6bnVsbH0.ROSCT9Pf9yS2KdjTDBqPucT4VveHxET6OEFwYA94H-my8o161dZB2Kh7rPSg7hKItLQ6lxPeAXU6hzYEC8d3Ag",
+      "now": "2026-06-01T00:00:00Z",
+      "product": "zahi_tailor",
+      "deviceCode": "device-0001",
+      "lastSeen": null,
+      "expect": {
+        "state": "invalid",
+        "canWrite": false
+      }
+    },
+    {
+      "name": "lifetime",
+      "token": "ZBC1.eyJ2IjoxLCJraWQiOiJmZTgxMmMxMiIsImxpZCI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSIsIm5vIjoiWkwtMjAyNi0wMDAwMSIsInByb2R1Y3QiOiJ6YWhpX3RhaWxvciIsImN1c3RvbWVyIjoiVGVzdCIsImJ1c2luZXNzIjoiIiwidHlwZSI6ImxpZmV0aW1lIiwidGllciI6InN0YW5kYXJkIiwiZGV2aWNlIjoiZGV2aWNlLTAwMDEiLCJtYXhfZGV2aWNlcyI6MSwiZmVhdHVyZXMiOltdLCJpYXQiOiIyMDI2LTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJuYmYiOiIyMDI2LTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJleHAiOm51bGwsImdyYWNlX2RheXMiOjUsInJlY2hlY2tfYnkiOm51bGx9.RAZdmqWhwPQYEdPFbeXmrMO-Rc8i-INp7BVYFFEF6ScMpEpLI-oCtgKMBGbZu9sEI4dZu-inJF1_GWwl0JFcCw",
+      "now": "2090-01-01T00:00:00Z",
+      "product": "zahi_tailor",
+      "deviceCode": "device-0001",
+      "lastSeen": null,
+      "expect": {
+        "state": "active",
+        "canWrite": true
+      }
+    },
+    {
+      "name": "check needed",
+      "token": "ZBC1.eyJ2IjoxLCJraWQiOiJmZTgxMmMxMiIsImxpZCI6IjExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMSIsIm5vIjoiWkwtMjAyNi0wMDAwMSIsInByb2R1Y3QiOiJ6YWhpX3RhaWxvciIsImN1c3RvbWVyIjoiVGVzdCIsImJ1c2luZXNzIjoiIiwidHlwZSI6ImFubnVhbCIsInRpZXIiOiJzdGFuZGFyZCIsImRldmljZSI6ImRldmljZS0wMDAxIiwibWF4X2RldmljZXMiOjEsImZlYXR1cmVzIjpbXSwiaWF0IjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIiwibmJmIjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIiwiZXhwIjoiMjAyNy0wMS0wMVQwMDowMDowMC4wMDBaIiwiZ3JhY2VfZGF5cyI6NSwicmVjaGVja19ieSI6IjIwMjYtMDItMDFUMDA6MDA6MDAuMDAwWiJ9.NKy0yuWByCH_xMbCeeJi8q4EJAySFwrOaEyauVOUxRgm09RsCUzm_mEF9Iee8cHwdgo1NIrgJ00g5xAkwKuOBA",
+      "now": "2026-03-01T00:00:00Z",
+      "product": "zahi_tailor",
+      "deviceCode": "device-0001",
+      "lastSeen": null,
+      "expect": {
+        "state": "check_needed",
+        "canWrite": false
+      }
+    }
+  ]
+}

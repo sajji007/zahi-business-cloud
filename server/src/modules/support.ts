@@ -36,3 +36,5 @@ route('get', '/api/kb', 'login', {}, (x) => { const w = permissionsOf(x.user).in
 route('post', '/api/kb', 'kb.write', { body: kb }, async (x) => { const r = await insert('kb_articles', x.body); await x.audit('kb.create', 'kb', r.id); return r; });
 route('patch', '/api/kb/:id', 'kb.write', { body: kb.extend({ status: z.enum(['active', 'archived']) }).partial() }, async (x) => { const r = await update('kb_articles', x.params.id, x.body); if (!r) throw missing('Article'); await x.audit('kb.update', 'kb', r.id); return r; });
 route('delete', '/api/kb/:id', 'kb.write', {}, async (x) => { await q('delete from kb_articles where id=$1', [x.params.id]); await x.audit('kb.delete', 'kb', x.params.id); });
+/** Product names for customer and reseller screens. Names only, nothing private. */
+route('get', '/api/kb-products', 'login', {}, async () => ({ rows: await q(`select id,name,name_ur from products where status='active' order by name`) }));
