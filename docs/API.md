@@ -370,6 +370,10 @@ Access: `licenses.write`
 | device_name | string \| null | no |
 | os | string \| null | no |
 
+### GET /api/licenses/:id/credit
+
+Access: `licenses.write`
+
 ### POST /api/licenses/:id/extend
 
 Access: `licenses.write`
@@ -1016,6 +1020,7 @@ Access: `licenses.write`
 | license_id | string (uuid) | no |
 | discount_p | integer | no |
 | start_now | boolean | no |
+| credit_unused | boolean | no |
 | note | string \| null | no |
 | payment | { amount_p, method, reference } \| null | no |
 

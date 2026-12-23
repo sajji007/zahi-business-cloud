@@ -1,6 +1,6 @@
 # Project status
 
-23 December 2026, version 0.2.0. "Done" means built and its tests pass.
+23 December 2026, version 0.3.0. "Done" means built and its tests pass.
 
 | Phase | Status | Left |
 |---|---|---|
@@ -12,7 +12,7 @@
 | 6 Offline licensing and SDK | Partly | Server, JavaScript and Dart SDK done and tested together. Each app still has to use it |
 | 7 Devices | Done | |
 | 8 Customer portal | Done | |
-| 9 Subscriptions and money | Done | Online payment gateways; credit for unused days on a plan change |
+| 9 Subscriptions and money | Done | Online payment gateways |
 | 10 Updates | Partly | Server side and the Dart check/download/verify code done. The install step and screens inside each app not written |
 | 11 Resellers | Done | |
 | 12 Support | Done | |

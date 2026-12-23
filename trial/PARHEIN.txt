@@ -1,0 +1,31 @@
+ZAHI BUSINESS CLOUD - TRIAL
+
+SHURU KARNA
+1. START.bat par double-click karein. Pehli dafa ek minute lagta hai.
+2. "Windows protected your PC" aaye to More info, phir Run anyway.
+3. Browser mein password banayein. Login email: admin@zahi.local
+4. Phone par Google Authenticator se tasveer scan karein, code likhein.
+5. 8 recovery codes kaghaz par likh lein.
+6. Kali window khuli rakhein. Band karne ke liye us mein Ctrl+C dabayein.
+
+PHONE GUM HO JAYE YA PASSWORD BHOOL JAYEIN
+RESET-LOGIN.bat chalayein. Sirf login naya hota hai, records wahi rehte hain.
+
+CHECK KARNE KI LIST
+[ ] Home par "Start here" ke 5 qadam
+[ ] ZDM ka license: ZDM app ka code likhein, key banayein, app mein lagayein
+[ ] Aadhi payment likhein, phir baqi
+[ ] Bill print ya PDF
+[ ] Customer ko "Portal login" ka link banayein aur doosre browser mein kholein
+[ ] Excel (CSV) se 2-3 customers layein
+[ ] Backups mein "Back up now", phir "Verified" dekhein
+[ ] Upar "اردو" ka button
+
+YAAD RAHE
+- Yeh sirf isi computer par chalta hai. Customers ise internet se nahi khol sakte.
+- Sab data "data" folder mein hai. Us folder ko delete na karein.
+- Backup "data/backups" mein bante hain. Un ko kholne ke liye "data/settings.env" ki
+  MASTER_KEY chahiye. Us file ki copy USB par alag rakhein, kisi ko na bhejein.
+- Naye version par jane ke liye: band karein, purana "data" folder naye folder mein copy karein.
+
+Zahi Tech 0301-8820444

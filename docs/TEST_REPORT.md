@@ -1,8 +1,8 @@
 # Test report
 
-23 December 2026, version 0.2.0. Real PostgreSQL, real encryption, real backup and restore.
+23 December 2026, version 0.3.0. Real PostgreSQL, real encryption, real backup and restore.
 
-Result: **54 passed, 0 failed, 1 run separately** (it needs R2/S3 and passed against a local S3 server). Numbers 01-30 match section 24 of the specification. GitHub runs all of this again on every change (Actions, Check).
+Result: **56 passed, 0 failed, 1 run separately** (it needs R2/S3 and passed against a local S3 server). Numbers 01-30 match section 24 of the specification. GitHub runs all of this again on every change (Actions, Check).
 
 - PASS: RFC 6238 security code vectors
 - PASS: 01 admin login: MFA is forced, codes work once, recovery codes work once
@@ -50,6 +50,8 @@ Result: **54 passed, 0 failed, 1 run separately** (it needs R2/S3 and passed aga
 - PASS: old ZDM and Karigar licenses come in only with a valid signature, and can be renewed
 - PASS: forgotten password: same answer for every email, link works once, not visible to staff
 - PASS: outside backup copy is read back and compared (with R2/S3 only) # SKIP
+- PASS: missed daily backup is made later; credit for unused days uses real money only
+- PASS: two backups asked for at the same time both finish
 - PASS: 06/07 shared vector: active
 - PASS: 06/07 shared vector: grace
 - PASS: 06/07 shared vector: expired
@@ -62,7 +64,7 @@ Result: **54 passed, 0 failed, 1 run separately** (it needs R2/S3 and passed aga
 
 ## Other checks
 
-- **Windows Server 2025** (GitHub machine): START.bat in a folder with spaces, password and security code, sale, ZDM license, upload, verified backup, forced power-off, start again, records still there.
+- **Windows Server 2025** (GitHub machine): START.bat in a folder with spaces, password and security code, sale, ZDM license, upload, verified backup, forced power-off, start again, records still there. Also: opened twice, and login reset.
 - **Real ZDM and Karigar license code**: accepts licenses made here; licenses and a key file made by their generators are accepted here.
 - Dart SDK against a real server: activation, offline check, refresh, broken download continued, changed file refused, offline request.
 - Online server package (Docker): builds, starts, makes a verified backup, restarts.
@@ -73,6 +75,9 @@ Result: **54 passed, 0 failed, 1 run separately** (it needs R2/S3 and passed aga
 - Backups failed in the online server package because of a folder permission.
 - Customer page and dashboard database errors; a test now opens every admin page.
 - A lost database connection could stop the server.
+
+- A laptop that was off at night missed its daily backup.
+- Opening START.bat twice stopped the database of the running copy.
 
 ## Not tested
 

@@ -1,6 +1,6 @@
 # Backup and restore
 
-Daily (default 02:00 Pakistan time) and by button. Each backup is dumped, encrypted with AES-256-GCM, **restored into a temporary database and compared table by table**. Only then is it marked verified. Any problem is shown as failed. Old ones are removed after 30 days, but the newest three always stay.
+Daily (default 02:00 Pakistan time) and by button. A computer that was off at that time makes the missed backup when it starts. Each backup is dumped, encrypted with AES-256-GCM, **restored into a temporary database and compared table by table**. Only then is it marked verified. Any problem is shown as failed. Old ones are removed after 30 days, but the newest three always stay.
 
 Backups contain the database only. Uploaded packages, logos and attachments are in file storage: copy `data/files`, or use R2.
 

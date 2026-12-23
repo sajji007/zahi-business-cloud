@@ -4,7 +4,7 @@ Nothing has been put online and nothing paid has been started. Both need the own
 
 ## Try on Windows
 
-Unzip the trial folder, double-click START.bat, keep the black window open. The browser opens a page to set the password; login email `admin@zahi.local`. Data stays in the `data` folder. To move from an older trial, stop it and copy its `data` folder into the new one. The trial works on one computer only; customers cannot reach it.
+Unzip the trial folder, double-click START.bat, keep the black window open. The browser opens a page to set the password; login email `admin@zahi.local`. Data stays in the `data` folder. RESET-LOGIN.bat gives a new login if the phone or password is lost; records stay. To move from an older trial, stop it and copy its `data` folder into the new one. The trial works on one computer only; customers cannot reach it.
 
 ## Online on one server
 

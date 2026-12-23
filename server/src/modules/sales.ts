@@ -6,7 +6,18 @@ import { notify } from './notify.ts';
 
 export const rs = (p: number) => (p / 100).toLocaleString('en-PK', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 });
 const dateStr = (d: Date | null) => (d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Karachi' }) : 'lifetime');
-export type Sale = { action: 'new' | 'renew' | 'change'; customer_id: string; plan_id: string; license_id?: string; discount_p?: number; reseller_id?: string | null; start_now?: boolean; note?: string | null; actor: Row };
+export type Sale = { action: 'new' | 'renew' | 'change'; customer_id: string; plan_id: string; license_id?: string; discount_p?: number; reseller_id?: string | null; start_now?: boolean; credit_unused?: boolean; note?: string | null; actor: Row };
+
+/** Money left in the running period: what was really received without tax, for the days not used yet. */
+export async function unusedCredit(licenseId: string, now = new Date()): Promise<{ credit_p: number; days: number }> {
+  const none = { credit_p: 0, days: 0 }; const l = await loadLicense(licenseId); const s = await one(`select * from subscriptions where license_id=$1 and status<>'ended'`, [l.id]); if (!s || l.status !== 'active' || !l.expires_at || l.expires_at <= now) return none;
+  // Every paid period since the last plan change counts, so a customer who renewed early loses nothing.
+  const periods = await q(`select e.period_start,e.period_end,i.paid_p,i.refunded_p,i.total_p,i.tax_p from subscription_events e join invoices i on i.id=e.invoice_id where e.subscription_id=$1 and i.status<>'void' and i.total_p>0 and e.period_end>$2
+    and e.id>=(select max(id) from subscription_events where subscription_id=$1 and event in ('started','plan_changed','renewed') and (event<>'renewed' or not exists(select 1 from subscription_events z where z.subscription_id=$1 and z.event in ('started','plan_changed'))))`, [s.id, now]);
+  let credit = 0; for (const e of periods) { const full = e.period_end - e.period_start, left = Math.min(e.period_end - now.getTime(), full); credit += (((e.paid_p - e.refunded_p) * (e.total_p - e.tax_p)) / e.total_p) * (left / full); }
+  return { credit_p: Math.floor(credit), days: Math.floor((l.expires_at - now.getTime()) / DAY) };
+}
+route('get', '/api/licenses/:id/credit', 'licenses.write', {}, (x) => unusedCredit(x.params.id));
 
 /** Creates the invoice (and the license for a new sale). The plan's effect is applied once: when paid, or now if allowed. */
 export async function createSale(s: Sale): Promise<{ invoice: Row; license: Row; key?: string }> {
@@ -14,7 +25,9 @@ export async function createSale(s: Sale): Promise<{ invoice: Row; license: Row;
   const p = (await one('select * from products where id=$1', [plan.product_id]))!; if (p.status !== 'active') throw bad('This product is not active');
   const c = await one('select * from customers where id=$1', [s.customer_id]); if (!c || c.status !== 'active') throw missing('Active customer');
   const billing = await setting('billing');
-  const sub = plan.price_p, disc = s.discount_p ?? 0; if (disc > sub) throw bad('Discount is more than the price');
+  const sub = plan.price_p; let disc = s.discount_p ?? 0;
+  if (s.credit_unused && s.action === 'change') { await loadLicense(s.license_id!, true); const c = Math.min((await unusedCredit(s.license_id!)).credit_p, Math.max(0, sub - disc)); if (c) { disc += c; s = { ...s, note: [s.note, `Credit for unused days: Rs ${rs(c)}`].filter(Boolean).join('. ') }; } }
+  if (disc > sub) throw bad('Discount is more than the price');
   const tax = Math.round(((sub - disc) * billing.tax_percent) / 100), total = sub - disc + tax;
   let license: Row, key: string | undefined;
   if (s.action === 'new') {
@@ -84,7 +97,7 @@ export async function addPayment(b: Row, user: Row, confirmed: boolean): Promise
   if (confirmed) await confirmPayment(pay.id, user);
   return (await one('select * from payments where id=$1', [pay.id]))!;
 }
-const saleBody = z.object({ action: z.enum(['new', 'renew', 'change']), customer_id: id, plan_id: id, license_id: id.optional(), discount_p: paisa.default(0), start_now: z.boolean().default(false), note: optText(500), payment: z.object({ amount_p: paisa.min(1), method: text(50), reference: optText() }).nullish() });
+const saleBody = z.object({ action: z.enum(['new', 'renew', 'change']), customer_id: id, plan_id: id, license_id: id.optional(), discount_p: paisa.default(0), start_now: z.boolean().default(false), credit_unused: z.boolean().default(false), note: optText(500), payment: z.object({ amount_p: paisa.min(1), method: text(50), reference: optText() }).nullish() });
 route('post', '/api/sales', 'licenses.write', { body: saleBody }, async (x) => {
   const { payment, ...b } = x.body; if (b.action !== 'new' && !b.license_id) throw bad('Choose the license');
   if (payment && !permissionsOf(x.user).includes('finance.write')) throw bad('You cannot record payments. Ask the finance manager.', 'forbidden');

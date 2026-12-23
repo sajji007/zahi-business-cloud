@@ -34,6 +34,7 @@ export async function copyOffsite(b: Record<string, any>) {
 let busy = false;
 /** Dumps, encrypts, then proves the backup by restoring it to a throw-away database and comparing row counts. */
 export async function makeBackup(kind: 'daily' | 'manual') {
+  for (let i = 0; busy && kind === 'manual' && i < 120; i++) await new Promise((r) => setTimeout(r, 500)); // the daily one may be running
   if (busy) throw new Fail(409, 'busy', 'A backup is already running'); busy = true; const b = await insert('backups', { kind, status: 'running' }); await fs.promises.mkdir(config.backupDir, { recursive: true, mode: 0o700 });
   const name = `zbc-${new Date().toISOString().replace(/[:.]/g, '-')}.zbk`, file = path.join(config.backupDir, name), dump = path.join(config.backupDir, `.${b.id}.dump`), check = `zbc_check_${b.id.replace(/-/g, '')}`; const snap = await pool.connect();
   try {
