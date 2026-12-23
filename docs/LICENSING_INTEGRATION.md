@@ -8,7 +8,7 @@ Each product has a license format. Private keys stay on the server; apps contain
 | `zkl1` | Zahi Karigar as it is today | Same, with the .zkl text |
 | `zbc1` | New apps and next versions | Types a license key once, or uses offline request text |
 
-**ZDM and Karigar need no app change**, if their existing signing key is added first (Product, Signing keys, Add key). Licenses issued earlier by the License Generator keep working but are not listed here.
+**ZDM and Karigar need no app change**, if their existing signing key is added first (Product, Signing keys, Add key). Licenses issued earlier keep working. Bring them in with Licenses, Bring in old licenses.
 
 ## zbc1 license
 
@@ -18,7 +18,7 @@ JSON: `v, kid, lid, no, product, customer, business, type, tier, device, max_dev
 
 Check in this order, all offline: signature with the public key for `kid`; product; device; clock (more than 48 hours behind the last seen date or `iat`); expiry and grace; `recheck_by`. When a check fails the app becomes **read-only**: the customer can always open, print, export and back up their data. Never delete or hide data.
 
-`sdk/zahi-license.mjs` is the reference. `sdk/test-vectors/zbc1.json` holds cases with expected answers; a Dart version is correct when it passes all of them. The Dart package `cryptography` (already used in ZDM and Karigar) verifies these signatures.
+For Flutter use `sdk/dart` (package `zahi_cloud`): license check, offline request, activation, refresh, and update download with resume and verification. For Node or Electron use `sdk/zahi-license.mjs`. `sdk/test-vectors/zbc1.json` holds cases with expected answers; both SDKs pass all of them.
 
 ## Offline activation
 

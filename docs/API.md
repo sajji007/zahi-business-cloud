@@ -35,6 +35,14 @@ Access: `public`
 | token | string | yes |
 | password | string | yes |
 
+### POST /api/auth/forgot
+
+Access: `public`
+
+| Field | Type | Required |
+|---|---|---|
+| email | string (email) | yes |
+
 ### POST /api/auth/login
 
 Access: `public`
@@ -254,6 +262,28 @@ Access: `public`
 ### GET /api/health
 
 Access: `public`
+
+## /api/import
+
+### POST /api/import/customers
+
+Access: `customers.write`
+
+| Field | Type | Required |
+|---|---|---|
+| csv | string | yes |
+| save | boolean | yes |
+
+### POST /api/import/licenses
+
+Access: `licenses.write`
+
+| Field | Type | Required |
+|---|---|---|
+| product_id | string (uuid) | yes |
+| plan_id | string (uuid) | yes |
+| text | string | yes |
+| save | boolean | yes |
 
 ## /api/invoices
 

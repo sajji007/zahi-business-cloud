@@ -4,7 +4,7 @@ Daily (default 02:00 Pakistan time) and by button. Each backup is dumped, encryp
 
 Backups contain the database only. Uploaded packages, logos and attachments are in file storage: copy `data/files`, or use R2.
 
-3-2-1 plan: the live database; the backup folder on the server; a third copy elsewhere. The third copy is manual today: download a backup every week to a USB drive. Keep MASTER_KEY separately.
+3-2-1 plan: the live database; the backup folder on the server; a third copy elsewhere. When R2/S3 is set up, every encrypted backup is also copied there and read back to compare. Without it, download a backup every week to a USB drive. Keep MASTER_KEY separately.
 
 ## Restore
 

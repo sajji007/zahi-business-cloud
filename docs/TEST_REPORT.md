@@ -1,8 +1,8 @@
 # Test report
 
-Run on 22 December 2026, Node 22.24, PostgreSQL 16. Real database, real encryption, real backup and restore.
+23 December 2026, version 0.2.0. Real PostgreSQL, real encryption, real backup and restore.
 
-Result: **51 passed, 0 failed.** Numbers 01-30 match section 24 of the specification.
+Result: **54 passed, 0 failed, 1 run separately** (it needs R2/S3 and passed against a local S3 server). Numbers 01-30 match section 24 of the specification. GitHub runs all of this again on every change (Actions, Check).
 
 - PASS: RFC 6238 security code vectors
 - PASS: 01 admin login: MFA is forced, codes work once, recovery codes work once
@@ -46,6 +46,10 @@ Result: **51 passed, 0 failed.** Numbers 01-30 match section 24 of the specifica
 - PASS: customer renews from the portal and pays
 - PASS: all reports run, filter by date, and export safe CSV
 - PASS: every read page of the admin, with real records, answers without a server error
+- PASS: customers come in from Excel text: check first, then save, no duplicates
+- PASS: old ZDM and Karigar licenses come in only with a valid signature, and can be renewed
+- PASS: forgotten password: same answer for every email, link works once, not visible to staff
+- PASS: outside backup copy is read back and compared (with R2/S3 only) # SKIP
 - PASS: 06/07 shared vector: active
 - PASS: 06/07 shared vector: grace
 - PASS: 06/07 shared vector: expired
@@ -58,19 +62,20 @@ Result: **51 passed, 0 failed.** Numbers 01-30 match section 24 of the specifica
 
 ## Other checks
 
-- Browser (Chromium): every admin page opened; sale, ZDM text, device, payment, backup, update upload to customer download, renewal, ticket, reseller application and order all completed. No page errors. Phone width: no sideways scrolling on the pages checked.
-- R2 driver: upload, download, resume and private files passed against a local S3 test server (moto), not Cloudflare.
-- Trial launcher: first start, stop and second start passed on Linux.
+- **Windows Server 2025** (GitHub machine): START.bat in a folder with spaces, password and security code, sale, ZDM license, upload, verified backup, forced power-off, start again, records still there.
+- **Real ZDM and Karigar license code**: accepts licenses made here; licenses and a key file made by their generators are accepted here.
+- Dart SDK against a real server: activation, offline check, refresh, broken download continued, changed file refused, offline request.
+- Online server package (Docker): builds, starts, makes a verified backup, restarts.
+- Browser (Chromium): all admin pages, sale, update to customer download, renewal, ticket, reseller order, both imports. No page errors. Phone width: no sideways scrolling on the pages checked.
 
 ## Found and fixed while testing
 
-- Customer page failed with a database error; a test now opens every admin page with real records.
+- Backups failed in the online server package because of a folder permission.
+- Customer page and dashboard database errors; a test now opens every admin page.
 - A lost database connection could stop the server.
-- Dashboard query error.
 
 ## Not tested
 
-- START.bat and the trial on a real Windows PC.
-- Docker build and an internet server.
-- A real ZDM or Karigar app reading a license made here. The tests repeat the rules in their source code.
-- Email through a real provider (a local mail server was used), real R2, heavy load.
+- An ordinary Windows 10 or 11 PC with its own antivirus.
+- The full ZDM and Karigar apps on a device (only their license code was run).
+- A public internet server, real R2, a real email provider, heavy load.

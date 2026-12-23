@@ -1,6 +1,6 @@
 # Implementation report
 
-The platform runs with a real database, three portals, licensing, money, updates, resellers, support, notifications, reports and verified backups. 147 API calls, all listed in docs/API.md. It is **not finished as a commercial release**: PROJECT_STATUS.md marks phases 6, 10, 13, 15 and 17 as partly done, and it has not run on a real server or a customer's device.
+The platform runs with a real database, three portals, licensing, money, updates, resellers, support, notifications, reports and verified backups. 150 API calls, all listed in docs/API.md. It is **not finished as a commercial release**: PROJECT_STATUS.md marks phases 6, 10, 13, 15 and 17 as partly done, and it has not run on a real server or a customer's device.
 
 ## Choices made
 
